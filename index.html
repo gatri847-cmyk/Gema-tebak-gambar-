@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Tebak Gambar Seri 1</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #1e293b;
+    }
+
+    .game-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .badge {
+      background: #e0e7ff;
+      color: #4338ca;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+    }
+
+    .image-box {
+      width: 100%;
+      height: 240px;
+      background: #f8fafc;
+      border: 3px dashed #cbd5e1;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .clue-visual {
+      font-size: 80px;
+      user-select: none;
+      animation: bounce 2s infinite ease-in-out;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .clue-text {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: #64748b;
+      font-style: italic;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 14px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      text-transform: uppercase;
+    }
+
+    input[type="text"]:focus {
+      border-color: #6366f1;
+    }
+
+    button {
+      padding: 14px 24px;
+      background: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background: #4338ca;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-hint {
+      background: #f1f5f9;
+      color: #475569;
+      width: 100%;
+      margin-bottom: 15px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-hint:hover {
+      background: #e2e8f0;
+    }
+
+    .message {
+      min-height: 24px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    .success { color: #16a34a; }
+    .error { color: #dc2626; }
+    .info { color: #0284c7; }
+
+    .restart-btn {
+      background: #10b981;
+      width: 100%;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .restart-btn:hover {
+      background: #059669;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-card">
+    <div class="header">
+      <span class="badge" id="level-label">Level 1 / 5</span>
+      <span class="badge" id="score-label">Skor: 0</span>
+    </div>
+
+    <div class="image-box">
+      <div class="clue-visual" id="visual-display">🐱 + 🐟</div>
+      <div class="clue-text" id="clue-display">Petunjuk: Hewan suka makan...</div>
+    </div>
+
+    <div class="message" id="message-box"></div>
+
+    <div class="input-group" id="action-area">
+      <input type="text" id="user-input" placeholder="Ketik jawaban di sini..." autocomplete="off">
+      <button onclick="checkAnswer()">Jawab</button>
+    </div>
+
+    <button class="btn-hint" id="hint-btn" onclick="showHint()">💡 Minta Bantuan Penting</button>
+    <button class="restart-btn" id="restart-btn" onclick="restartGame()">🔄 Main Lagi</button>
+  </div>
+
+  <script>
+    const levels = [
+      {
+        visual: "🐱 + 🐟",
+        answer: "KUCING MAKAN IKAN",
+        hint: "3 kata: Gambar pertama hewan peliharaan, kedua makanan utamanya.",
+        clue: "Petunjuk: Gabungan aksi hewan"
+      },
+      {
+        visual: "👑 + 🛏️",
+        answer: "RAJA TIDUR",
+        hint: "2 kata: Pemimpin kerajaan yang sedang beristirahat malam.",
+        clue: "Petunjuk: Istilah untuk orang yang sering tidur"
+      },
+      {
+        visual: "👁️ + 💧",
+        answer: "MATA AIR",
+        hint: "2 kata: Indera penglihat + cairan jernih alam.",
+        clue: "Petunjuk: Sumber air di pegunungan"
+      },
+      {
+        visual: "🍇 + 🧱",
+        answer: "ANGGUR MERAH",
+        hint: "2 kata: Buah bulat + warna dari bata.",
+        clue: "Petunjuk: Minuman hasil fermentasi atau jenis buah"
+      },
+      {
+        visual: "🪰 + 🧗",
+        answer: "LALAT PANJAT",
+        hint: "2 kata: Serangga terbang + kegiatan memanjat tebing.",
+        clue: "Petunjuk: Plesetan kata populer"
+      }
+    ];
+
+    let currentLevel = 0;
+    let score = 0;
+
+    function loadLevel() {
+      const level = levels[currentLevel];
+      document.getElementById("level-label").innerText = `Level ${currentLevel + 1} / ${levels.length}`;
+      document.getElementById("visual-display").innerText = level.visual;
+      document.getElementById("clue-display").innerText = level.clue;
+      document.getElementById("user-input").value = "";
+      document.getElementById("message-box").innerText = "";
+      document.getElementById("user-input").focus();
+    }
+
+    function checkAnswer() {
+      const input = document.getElementById("user-input").value.trim().toUpperCase();
+      const level = levels[currentLevel];
+      const messageBox = document.getElementById("message-box");
+
+      if (!input) {
+        messageBox.innerText = "Ketik jawabanmu terlebih dahulu!";
+        messageBox.className = "message error";
+        return;
+      }
+
+      if (input === level.answer) {
+        score += 20;
+        document.getElementById("score-label").innerText = `Skor: ${score}`;
+        messageBox.innerText = "🎉 Benar sekali! Menuju level berikutnya...";
+        messageBox.className = "message success";
+
+        setTimeout(() => {
+          currentLevel++;
+          if (currentLevel < levels.length) {
+            loadLevel();
+          } else {
+            showVictory();
+          }
+        }, 1200);
+      } else {
+        messageBox.innerText = "❌ Jawaban kurang tepat, coba lagi!";
+        messageBox.className = "message error";
+      }
+    }
+
+    function showHint() {
+      const level = levels[currentLevel];
+      const messageBox = document.getElementById("message-box");
+      messageBox.innerText = `💡 Clue: ${level.hint}`;
+      messageBox.className = "message info";
+    }
+
+    function showVictory() {
+      document.getElementById("visual-display").innerText = "🏆";
+      document.getElementById("clue-display").innerText = "Selamat! Kamu telah menyelesaikan semua level.";
+      document.getElementById("message-box").innerText = `Skor Akhir Kamu: ${score}`;
+      document.getElementById("message-box").className = "message success";
+      document.getElementById("action-area").style.display = "none";
+      document.getElementById("hint-btn").style.display = "none";
+      document.getElementById("restart-btn").style.display = "block";
+    }
+
+    function restartGame() {
+      currentLevel = 0;
+      score = 0;
+      document.getElementById("score-label").innerText = `Skor: ${score}`;
+      document.getElementById("action-area").style.display = "flex";
+      document.getElementById("hint-btn").style.display = "block";
+      document.getElementById("restart-btn").style.display = "none";
+      loadLevel();
+    }
+
+    // Biarkan pemain menekan Enter untuk menjawab
+    document.getElementById("user-input").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        checkAnswer();
+      }
+    });
+
+    // Inisialisasi game pertama kali
+    loadLevel();
+  </script>
+</body>
+</html>
